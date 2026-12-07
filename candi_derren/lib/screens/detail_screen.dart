@@ -25,45 +25,48 @@ class DetailScreen extends StatelessWidget {
         child: const Icon(Icons.person),
       ),
       body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Image Utama & Tombol Back
-            Stack(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Image.asset(
-                      candi.imageAsset,
-                      width: double.infinity,
-                      height: 300,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
+  child: Column(
+    children: [
+      // Image Utama & Tombol Back
+      Stack(
+        children: [
+          Hero(
+            tag: candi.imageAsset,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image.asset(
+                  candi.imageAsset,
+                  width: double.infinity,
+                  height: 300,
+                  fit: BoxFit.cover,
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 32,
-                  ),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.deepPurple[100]?.withValues(alpha: 0.8),
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      onPressed: () {
-                        if (Navigator.canPop(context)) {
-                          Navigator.pop(context);
-                        }
-                      },
-                      icon: const Icon(Icons.arrow_back),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 32,
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.deepPurple[100]?.withValues(alpha: 0.8),
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                onPressed: () {
+                  if (Navigator.canPop(context)) {
+                    Navigator.pop(context);
+                  }
+                },
+                icon: const Icon(Icons.arrow_back),
+              ),
+            ),
+          ),
+        ],
+      ),
             // Detail Informasi Candi
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
