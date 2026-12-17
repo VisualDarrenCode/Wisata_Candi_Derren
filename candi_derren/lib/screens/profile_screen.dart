@@ -1,5 +1,12 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../provider/favorite_provider.dart';
 import '../services/local_auth_service.dart';
 import '../widgets/profile_info_item.dart';
 import 'sign_in_screen.dart';
@@ -15,10 +22,72 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _authService = const LocalAuthService();
   late Future<UserCredentials?> _credentials;
 
+  String _imageFile = '';
+  final picker = ImagePicker();
+
   @override
   void initState() {
     super.initState();
     _credentials = _authService.readCredentials();
+    _loadProfileImage();
+  }
+
+  Future<void> _loadProfileImage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedPath = prefs.getString('profile_image_path') ?? '';
+    if (!mounted || savedPath.isEmpty) return;
+    if (kIsWeb || File(savedPath).existsSync()) {
+      setState(() {
+        _imageFile = savedPath;
+      });
+    }
+  }
+
+  Future<void> _getImage(ImageSource source) async {
+    final pickedFile = await picker.pickImage(source: source);
+    if (pickedFile != null) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('profile_image_path', pickedFile.path);
+      if (!mounted) return;
+      setState(() {
+        _imageFile = pickedFile.path;
+      });
+    }
+  }
+
+  void _showPicker() {
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text(
+                'Image Source',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Gallery'),
+              onTap: () {
+                Navigator.of(context).pop();
+                _getImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Camera'),
+              onTap: () {
+                Navigator.of(context).pop();
+                _getImage(ImageSource.camera);
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Future<void> _editFullName(String currentName) async {
@@ -59,6 +128,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final favCount = context.watch<FavoriteProvider>().count;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Profil')),
       body: FutureBuilder<UserCredentials?>(
@@ -74,17 +145,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
           }
 
           final credentials = snapshot.data;
-          if (credentials == null) {
-            return const Center(child: Text('Data akun tidak ditemukan.'));
-          }
-
-          return _buildProfile(credentials);
+          return _buildProfile(
+            username: credentials?.username ?? 'guest',
+            name: credentials?.name ?? 'Pengguna Tamu',
+            favoriteCount: favCount,
+            isSignedIn: credentials != null,
+          );
         },
       ),
     );
   }
 
-  Widget _buildProfile(UserCredentials credentials) {
+  Widget _buildProfile({
+    required String username,
+    required String name,
+    required int favoriteCount,
+    required bool isSignedIn,
+  }) {
     return Stack(
       children: [
         Container(
@@ -100,17 +177,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   alignment: Alignment.topCenter,
                   child: Padding(
                     padding: const EdgeInsets.only(top: 150),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.deepPurple, width: 2),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const CircleAvatar(
-                        radius: 50,
-                        backgroundImage: AssetImage(
-                          'images/placeholder_image.png',
+                    child: Stack(
+                      alignment: Alignment.bottomRight,
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: Colors.deepPurple,
+                              width: 2,
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: CircleAvatar(
+                            radius: 50,
+                            backgroundImage: _imageFile.isNotEmpty
+                                ? (kIsWeb
+                                      ? NetworkImage(_imageFile)
+                                      : FileImage(File(_imageFile)))
+                                    as ImageProvider
+                                : const AssetImage(
+                                    'images/placeholder_image.png',
+                                  ),
+                          ),
                         ),
-                      ),
+                        IconButton(
+                          onPressed: _showPicker,
+                          icon: const Icon(
+                            Icons.camera_alt,
+                            color: Colors.deepPurple,
+                          ),
+                          style: IconButton.styleFrom(
+                            backgroundColor: Colors.deepPurple[50],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -122,7 +222,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ProfileInfoItem(
                         icon: Icons.lock,
                         label: 'Pengguna',
-                        value: credentials.username,
+                        value: username,
                         iconColor: Colors.amber,
                       ),
                       const SizedBox(height: 4),
@@ -131,25 +231,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ProfileInfoItem(
                         icon: Icons.person,
                         label: 'Nama',
-                        value: credentials.name,
+                        value: name,
                         showEditIcon: true,
-                        onEditPressed: () => _editFullName(credentials.name),
+                        onEditPressed: () => _editFullName(name),
                         iconColor: Colors.blue,
                       ),
                       const SizedBox(height: 4),
                       Divider(color: Colors.deepPurple[100]),
                       const SizedBox(height: 4),
-                      const ProfileInfoItem(
+                      ProfileInfoItem(
                         icon: Icons.favorite,
                         label: 'Favorit',
-                        value: '0',
+                        value: favoriteCount.toString(),
                         iconColor: Colors.red,
                       ),
                       const SizedBox(height: 20),
                       TextButton(
                         key: const ValueKey('profile-sign-out'),
                         onPressed: _signOut,
-                        child: const Text('Sign Out'),
+                        child: Text(isSignedIn ? 'Sign Out' : 'Sign In'),
                       ),
                     ],
                   ),
@@ -187,7 +287,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
     super.dispose();
   }
 
-  @override
+ @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Ubah Nama Lengkap'),
