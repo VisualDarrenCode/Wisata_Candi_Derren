@@ -2,27 +2,17 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:joy/models/candi.dart';
-<<<<<<< HEAD
-
-class DetailScreen extends StatefulWidget {
-  const DetailScreen({super.key, required this.candi});
-
-=======
 import 'package:joy/provider/favorite_provider.dart';
 import 'package:joy/screens/profile_screen.dart';
+
 class DetailScreen extends StatelessWidget {
->>>>>>> af347b2026279b53fcff923d0cf568e57b3a5f21
   final Candi candi;
   const DetailScreen({super.key, required this.candi});
 
   @override
   Widget build(BuildContext context) {
-<<<<<<< HEAD
-    final candi = widget.candi;
-=======
     final isFav = context.watch<FavoriteProvider>().isFavorite(candi.name);
 
->>>>>>> af347b2026279b53fcff923d0cf568e57b3a5f21
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         onPressed: () {
@@ -36,48 +26,48 @@ class DetailScreen extends StatelessWidget {
         child: const Icon(Icons.person),
       ),
       body: SingleChildScrollView(
-  child: Column(
-    children: [
-      // Image Utama & Tombol Back
-      Stack(
-        children: [
-          Hero(
-            tag: candi.imageAsset,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.asset(
-                  candi.imageAsset,
-                  width: double.infinity,
-                  height: 300,
-                  fit: BoxFit.cover,
+        child: Column(
+          children: [
+            // Image Utama & Tombol Back
+            Stack(
+              children: [
+                Hero(
+                  tag: candi.imageAsset,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: Image.asset(
+                        candi.imageAsset,
+                        width: double.infinity,
+                        height: 300,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 32,
+                  ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.deepPurple[100]?.withValues(alpha: 0.8),
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      onPressed: () {
+                        if (Navigator.canPop(context)) {
+                          Navigator.pop(context);
+                        }
+                      },
+                      icon: const Icon(Icons.arrow_back),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 32,
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.deepPurple[100]?.withValues(alpha: 0.8),
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                onPressed: () {
-                  if (Navigator.canPop(context)) {
-                    Navigator.pop(context);
-                  }
-                },
-                icon: const Icon(Icons.arrow_back),
-              ),
-            ),
-          ),
-        ],
-      ),
             // Detail Informasi Candi
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -234,22 +224,12 @@ class DetailScreen extends StatelessWidget {
                                       child: CircularProgressIndicator(),
                                     ),
                                   ),
-<<<<<<< HEAD
-                                  errorWidget: (context, url, error) =>
-                                      Container(
-                                        width: 120,
-                                        height: 120,
-                                        color: Colors.grey[200],
-                                        child: const Icon(Icons.error),
-                                      ),
-=======
                                   errorWidget: (context, url, error) => Container(
                                     width: 120,
                                     height: 120,
                                     color: Colors.deepPurple[50],
                                     child: const Icon(Icons.error),
                                   ),
->>>>>>> af347b2026279b53fcff923d0cf568e57b3a5f21
                                 ),
                               ),
                             ),
@@ -257,12 +237,6 @@ class DetailScreen extends StatelessWidget {
                         );
                       },
                     ),
-<<<<<<< HEAD
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Tap untuk memperbesar',
-                      style: TextStyle(fontSize: 12, color: Colors.black54),
-=======
                   ),
                   const SizedBox(height: 4),
                   const Text(
@@ -270,7 +244,6 @@ class DetailScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.black54,
->>>>>>> af347b2026279b53fcff923d0cf568e57b3a5f21
                     ),
                   ),
                 ],
@@ -281,87 +254,4 @@ class DetailScreen extends StatelessWidget {
       ),
     );
   }
-<<<<<<< HEAD
 }
-
-class _DetailHeader extends StatelessWidget {
-  const _DetailHeader({required this.candi, required this.onBack});
-
-  final Candi candi;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: ClipRRect(
-            borderRadius: const BorderRadius.only(
-              bottomLeft: Radius.circular(20),
-              bottomRight: Radius.circular(20),
-            ),
-            child: Image.asset(
-              candi.imageAsset,
-              height: 300,
-              width: double.infinity,
-              fit: BoxFit.cover,
-            ),
-          ),
-        ),
-        Positioned(
-          top: 16,
-          left: 24,
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.deepPurple[100]?.withValues(alpha: 0.8),
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              onPressed: onBack,
-              icon: const Icon(Icons.arrow_back),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.icon,
-    required this.iconColor,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, color: iconColor),
-        const SizedBox(width: 12),
-        SizedBox(
-          width: 70,
-          child: Text(label, style: const TextStyle(color: Colors.black87)),
-        ),
-        Expanded(
-          child: Text(
-            ': $value',
-            style: const TextStyle(color: Colors.black87),
-          ),
-        ),
-      ],
-    );
-  }
-}
-=======
-}
->>>>>>> af347b2026279b53fcff923d0cf568e57b3a5f21
