@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:joy/models/candi.dart';
 
 class DetailScreen extends StatefulWidget {
-  const DetailScreen({
-    super.key,
-    required this.candi,
-  });
+  const DetailScreen({super.key, required this.candi});
 
   final Candi candi;
 
@@ -33,23 +30,6 @@ class _DetailScreenState extends State<DetailScreen> {
   @override
   Widget build(BuildContext context) {
     final candi = widget.candi;
-// di dalam build() DetailScreen
-final isFav = context
-    .watch<FavoriteProvider>()
-    .isFavorite(candi.name);
- 
-IconButton(
-  onPressed: () {
-    context
-        .read<FavoriteProvider>()
-        .toggle(candi.name);
-  },
-  icon: Icon(
-    isFav ? Icons.favorite : Icons.favorite_border,
-    color: isFav ? Colors.red : null,
-  ),
-),
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -171,12 +151,13 @@ IconButton(
                                     height: 120,
                                     color: Colors.deepPurple[50],
                                   ),
-                                  errorWidget: (context, url, error) => Container(
-                                    width: 120,
-                                    height: 120,
-                                    color: Colors.grey[200],
-                                    child: const Icon(Icons.error),
-                                  ),
+                                  errorWidget: (context, url, error) =>
+                                      Container(
+                                        width: 120,
+                                        height: 120,
+                                        color: Colors.grey[200],
+                                        child: const Icon(Icons.error),
+                                      ),
                                 ),
                               ),
                             ),
@@ -187,10 +168,7 @@ IconButton(
                     const SizedBox(height: 12),
                     const Text(
                       'Tap untuk memperbesar',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.black54,
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colors.black54),
                     ),
                   ],
                 ),
@@ -204,10 +182,7 @@ IconButton(
 }
 
 class _DetailHeader extends StatelessWidget {
-  const _DetailHeader({
-    required this.candi,
-    required this.onBack,
-  });
+  const _DetailHeader({required this.candi, required this.onBack});
 
   final Candi candi;
   final VoidCallback onBack;
@@ -272,10 +247,7 @@ class _InfoRow extends StatelessWidget {
         const SizedBox(width: 12),
         SizedBox(
           width: 70,
-          child: Text(
-            label,
-            style: const TextStyle(color: Colors.black87),
-          ),
+          child: Text(label, style: const TextStyle(color: Colors.black87)),
         ),
         Expanded(
           child: Text(

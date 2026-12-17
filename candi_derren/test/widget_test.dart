@@ -1,30 +1,85 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:joy/main.dart';
+import 'package:joy/screens/home_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('registers locally and opens the Candi home screen on sign in', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.tap(find.text('Belum punya akun? Daftar di sini.'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('signup-name')),
+      'Darren Ariyo',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('signup-username')),
+      'darren',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('signup-password')),
+      'secret',
+    );
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Daftar'));
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getString('name'), isNot('Darren Ariyo'));
+    expect(preferences.getString('username'), isNot('darren'));
+    expect(preferences.getString('password'), isNot('secret'));
+    expect(preferences.getString('key'), isNotNull);
+    expect(preferences.getString('iv'), isNotNull);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('signin-username')),
+      'darren',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('signin-password')),
+      'secret',
+    );
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text('Wisata Candi'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('profile-action')));
+    await tester.pumpAndSettle();
+    expect(find.text(': Darren Ariyo'), findsOneWidget);
+    expect(find.text(': darren'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.edit));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('profile-edit-name')),
+      'Darren Updated',
+    );
+    await tester.tap(find.text('Simpan'));
+    await tester.pumpAndSettle();
+    expect(find.text(': Darren Updated'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('profile-sign-out')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('signin-username')),
+      'darren',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('signin-password')),
+      'secret',
+    );
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Sign In'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('profile-action')));
+    await tester.pumpAndSettle();
+    expect(find.text(': Darren Updated'), findsOneWidget);
   });
 }

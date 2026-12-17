@@ -1,35 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:joy/data/candi_data.dart';
 import 'package:joy/screens/detail_screen.dart';
-import 'package:joy/screens/home_screen.dart';
-// Import screen profile_screen kamu (sesuaikan path foldernya jika perlu)
-import 'package:joy/screens/profile_screen.dart'; 
-import 'package:joy/screens/sign_in_screen.dart'; 
-// Jika nanti ingin kembali ke CandiDebugHome atau menu lain, 
-// kamu bisa aktifkan kembali import candi_data dan detail_screen.
+import 'package:joy/screens/sign_in_screen.dart';
 
 void main() => runApp(const MyApp());
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(
-          create: (_) => FavoriteProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => AuthProvider(),
-        ),
-      ],
-      child: const MyApp(),
-    ),
-  );
-class MyApp extends StatefulWidget {
+
+class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -39,12 +17,11 @@ class _MyAppState extends State<MyApp> {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      // Ubah home menjadi ProfileScreen() sesuai modul Pertemuan 12[cite: 1]
-      // home: const ProfileScreen(), 
-      home: HomeScreen(), 
+      home: const SignInScreen(),
     );
   }
 }
+
 class CandiDebugHome extends StatefulWidget {
   const CandiDebugHome({super.key});
 
@@ -77,9 +54,7 @@ class _CandiDebugHomeState extends State<CandiDebugHome> {
     return Scaffold(
       body: Column(
         children: [
-          Expanded(
-            child: DetailScreen(candi: currentCandi),
-          ),
+          Expanded(child: DetailScreen(candi: currentCandi)),
           Container(
             padding: const EdgeInsets.all(16),
             color: Colors.white,
